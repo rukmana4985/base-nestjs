@@ -1,0 +1,29 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}sController } from './{{kebabCase name}}s.controller';
+import { {{pascalCase name}}sService } from './{{kebabCase name}}s.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { PaginationHelper } from '../common/helpers/pagination.helper';
+
+describe('{{pascalCase name}}sController', () => {
+  let controller: {{pascalCase name}}sController;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [{{pascalCase name}}sController],
+      providers: [
+        {
+          provide: {{pascalCase name}}sService,
+          useValue: {}, // Mock service jika perlu
+        },
+        PrismaService,
+        PaginationHelper,
+      ],
+    }).compile();
+
+    controller = module.get<{{pascalCase name}}sController>({{pascalCase name}}sController);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+});

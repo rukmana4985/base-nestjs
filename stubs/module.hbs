@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { {{pascalCase name}}sService } from './{{kebabCase name}}s.service';
+import { {{pascalCase name}}sController } from './{{kebabCase name}}s.controller';
+import { AuthModule } from 'src/auth/auth.module';
+import { UsersModule } from 'src/users/users.module';
+
+@Module({
+  imports: [AuthModule, UsersModule],
+  controllers: [{{pascalCase name}}sController],
+  providers: [{{pascalCase name}}sService],
+})
+export class {{pascalCase name}}sModule {}

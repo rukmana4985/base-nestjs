@@ -1,0 +1,123 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  slug      String    @unique
+  products  Product[] // Relasi ke Product
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("categories")
+  
+}
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  price       Int
+  image       String?
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("products")
+}
+
+// --- CORE AUTHENTICATION ---
+model User {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  name            String
+  password        String?   // Nullable untuk OAuth Google
+  
+  // Status & Verification
+  emailVerifiedAt DateTime?
+  isActive        Boolean   @default(true)
+  
+  // OAuth / Social Login
+  provider        String    @default("local") // "local", "google", "facebook"
+  providerId      String?   @unique
+  
+  // Authorization
+  roleId          Int       @default(1)
+  role            Role      @relation(fields: [roleId], references: [id])
+  
+  // Profile Relation (1-to-1)
+  details         UserDetails?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("users")
+}
+
+// --- PROFILE DATA (Khusus USER) ---
+model UserDetails {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  firstName   String?
+  lastName    String?
+  phoneNumber String?
+  address     String?   @db.Text
+  gender      String?   // "MALE", "FEMALE"
+  birthDate   DateTime?
+  avatar      String?   // URL photo profile
+  bio         String?   @db.Text
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("user_details")
+}
+
+// --- DYNAMIC ROLES & PERMISSIONS ---
+model Role {
+  id              Int              @id @default(autoincrement())
+  name            String           @unique // "SUPERADMIN", "ADMIN", "USER"
+  slug            String           @unique // "superadmin", "admin", "user"
+  users           User[]
+  permissions     RolePermission[]
+  
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique // "Create Product"
+  slug        String           @unique // "product.create"
+  roles       RolePermission[]
+  
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
